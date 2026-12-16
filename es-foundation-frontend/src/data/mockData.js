@@ -1,0 +1,177 @@
+export const initialBatches = [
+  {
+    id: 1,
+    title: 'JEE Dropper 2027',
+    subjectsSummary: 'Physics, Chemistry, Maths',
+    examCategory: 'JEE Dropper',
+    classLevel: 'TWELFTH',
+    language: 'HINGLISH',
+    startDate: '2026-12-28',
+    price: 24999,
+    originalPrice: 39999,
+    trending: true,
+    instructor: 'Ankit Verma (IIT-D)',
+    description: 'Complete 1-year intensive drop batch covering Class 11 & 12 JEE Main + Advanced syllabus with daily DPPs and live doubt clinics.',
+    subjects: [
+      {
+        name: 'Physics',
+        chapters: ['Kinematics & Laws of Motion', 'Electrostatics & Current Electricity', 'Modern Physics'],
+      },
+      {
+        name: 'Chemistry',
+        chapters: ['Atomic Structure & Chemical Bonding', 'Organic Reaction Mechanisms', 'Electrochemistry'],
+      },
+      {
+        name: 'Mathematics',
+        chapters: ['Calculus & Differential Equations', 'Coordinate Geometry', 'Vectors & 3D'],
+      },
+    ],
+  },
+  {
+    id: 2,
+    title: 'NEET Dropper 2027',
+    subjectsSummary: 'Physics, Chemistry, Biology',
+    examCategory: 'NEET Dropper',
+    classLevel: 'TWELFTH',
+    language: 'HINGLISH',
+    startDate: '2026-12-28',
+    price: 22999,
+    originalPrice: 37999,
+    trending: true,
+    instructor: 'Dr. Ayesha Khan',
+    description: 'NCERT line-by-line mastery for NEET UG 2027 with weekly All-India mock tests and rapid revision sheets.',
+    subjects: [
+      {
+        name: 'Biology',
+        chapters: ['Cell Structure & Genetics', 'Human Physiology', 'Ecology & Evolution'],
+      },
+      {
+        name: 'Physics',
+        chapters: ['Mechanics & Thermodynamics', 'Optics & Semiconductor Devices'],
+      },
+      {
+        name: 'Chemistry',
+        chapters: ['Biomolecules & Coordination Compounds', 'Chemical Kinetics'],
+      },
+    ],
+  },
+  {
+    id: 3,
+    title: 'Foundation Batch (Class 9-10)',
+    subjectsSummary: 'Maths, Science',
+    examCategory: 'Foundation',
+    classLevel: 'TENTH',
+    language: 'HINGLISH',
+    startDate: '2027-01-02',
+    price: 8999,
+    originalPrice: 14999,
+    trending: true,
+    instructor: 'Rahul Sharma',
+    description: 'Early Olympiad, NTSE, and board exam foundation builder focusing on conceptual clarity from ground up.',
+    subjects: [
+      {
+        name: 'Mathematics',
+        chapters: ['Polynomials & Quadratic Equations', 'Trigonometry Basics', 'Triangles & Circles'],
+      },
+      {
+        name: 'Science',
+        chapters: ['Light: Reflection & Refraction', 'Carbon & Its Compounds', 'Life Processes'],
+      },
+    ],
+  },
+  {
+    id: 4,
+    title: 'Class 12 Maths',
+    subjectsSummary: 'Maths, JEE',
+    examCategory: 'Class 12',
+    classLevel: 'TWELFTH',
+    language: 'HINGLISH',
+    startDate: '2026-12-28',
+    price: 11999,
+    originalPrice: 19999,
+    trending: false,
+    instructor: 'Ankit Verma (IIT-D)',
+    description: 'Board + JEE Main focused Class 12 Mathematics with step-by-step problem solving and PYQ workshops.',
+    subjects: [
+      {
+        name: 'Calculus',
+        chapters: ['Continuity & Differentiability', 'Definite Integrals', 'Area Under Curves'],
+      },
+    ],
+  },
+  {
+    id: 5,
+    title: 'Class 12 Biology',
+    subjectsSummary: 'Biology, NEET',
+    examCategory: 'Class 12',
+    classLevel: 'TWELFTH',
+    language: 'HINGLISH',
+    startDate: '2026-12-28',
+    price: 11999,
+    originalPrice: 19999,
+    trending: false,
+    instructor: 'Dr. Ayesha Khan',
+    description: 'Complete Class 12 NCERT Biology with diagram drills and assertion-reason practice.',
+    subjects: [
+      {
+        name: 'Genetics & Biotech',
+        chapters: ['Molecular Basis of Inheritance', 'Biotechnology Principles'],
+      },
+    ],
+  },
+  {
+    id: 6,
+    title: 'Class 11 Maths',
+    subjectsSummary: 'Maths, JEE',
+    examCategory: 'Class 11',
+    classLevel: 'ELEVENTH',
+    language: 'HINGLISH',
+    startDate: '2027-01-04',
+    price: 10999,
+    originalPrice: 17999,
+    trending: false,
+    instructor: 'Rahul Sharma',
+    description: 'Strong Class 11 foundation in Algebra, Trigonometry, and Coordinate Geometry.',
+    subjects: [
+      {
+        name: 'Algebra',
+        chapters: ['Complex Numbers', 'Permutations & Combinations', 'Binomial Theorem'],
+      },
+    ],
+  },
+];
+
+export const initialUsers = [
+  {
+    id: 100,
+    name: 'Super Admin',
+    email: 'admin@esfoundation.com',
+    password: 'admin123',
+    role: 'ADMIN',
+    assignedBatchIds: [],
+  },
+  {
+    id: 101,
+    name: 'Ankit Verma',
+    email: 'ankit@teacher.com',
+    password: '123456',
+    role: 'TEACHER',
+    assignedBatchIds: [1, 4], // Sirf JEE Dropper 2027 aur Class 12 Maths ka access
+  },
+  {
+    id: 102,
+    name: 'Dr. Ayesha Khan',
+    email: 'ayesha@teacher.com',
+    password: '123456',
+    role: 'STUDENT', // Abhi register kiya hai, Admin ise Teacher banayega
+    assignedBatchIds: [],
+  },
+  {
+    id: 103,
+    name: 'Rahul Sharma',
+    email: 'rahul@student.com',
+    password: '123456',
+    role: 'STUDENT',
+    assignedBatchIds: [],
+  },
+];

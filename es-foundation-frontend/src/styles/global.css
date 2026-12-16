@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+/* =========================================================
+1. DESIGN TOKENS & THEME VARIABLES (Change colors here!)
+   ========================================================= */
+@theme {
+  --color-es-bg-dark: #060a13;
+  --color-es-bg-panel: #070c17;
+  --color-es-bg-card: #0b1221;
+  --color-es-accent: #38bdf8;
+  --color-es-emerald: #10b981;
+
+  --font-serif-display: Georgia, Cambria, "Times New Roman", serif;
+}
+
+/* =========================================================
+2. BASE & ANIMATIONS
+   ========================================================= */
+@layer base {
+  body {
+    background-color: var(--color-es-bg-dark);
+    color: #ffffff;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@keyframes fadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hexDrift {
+  0% {
+    background-position: 0px 0px;
+  }
+  100% {
+    background-position: 96px 166px;
+  }
+}
+
+@keyframes subtleGlow {
+  0%, 100% {
+    opacity: 0.14;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.28;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes esMarqueeLeft {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-fade-slide {
+  animation: fadeSlide 0.28s ease-out forwards;
+}
+
+.animate-hex-drift {
+  animation: hexDrift 24s linear infinite;
+}
+
+.animate-subtle-glow {
+  animation: subtleGlow 7s ease-in-out infinite;
+}
+
+.es-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: esMarqueeLeft 32s linear infinite;
+}
+
+.es-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+.es-marquee-slow {
+  animation-duration: 42s;
+}
+
+/* =========================================================
+3. REUSABLE UI COMPONENTS (Clean Semantic Classes)
+   ========================================================= */
+@layer components {
+  /* Typography */
+  .es-heading {
+    font-family: var(--font-serif-display);
+    @apply font-black text-white tracking-tight;
+  }
+
+  /* Layout Shells */
+  .es-navbar {
+    @apply h-16 bg-[#070C17]/80 backdrop-blur-xl border-b border-sky-400/15 px-6 flex items-center justify-between sticky top-0 z-30;
+  }
+
+  .es-sidebar {
+    @apply w-56 bg-[#070C17]/70 backdrop-blur-xl border-r border-sky-400/15 p-4 hidden md:flex flex-col justify-between;
+  }
+
+  .es-sidebar-link {
+    @apply w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-white/[0.04] transition cursor-pointer;
+  }
+
+  .es-sidebar-link-active {
+    @apply bg-sky-400/15 text-white border border-sky-400/30 shadow-[0_0_20px_rgba(56,189,248,0.1)];
+  }
+
+  /* Batch Cards */
+  .es-batch-card {
+    @apply bg-[#0B1221]/85 backdrop-blur-md border border-sky-400/15 hover:border-sky-300/55 rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-300 ease-out transform hover:scale-[1.02] hover:-translate-y-1 hover:shadow-[0_22px_45px_rgba(56,189,248,0.18)] cursor-pointer;
+  }
+
+  .es-batch-banner {
+    @apply relative h-40 bg-[#060A13]/90 p-5 flex flex-col justify-between border-b border-sky-400/10 overflow-hidden;
+    background-image: url("data:image/svg+xml,%3Csvg width='72' height='124' viewBox='0 0 72 124' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M36 0L72 20.7V62.1L36 82.8L0 62.1V20.7L36 0ZM36 124L72 103.3V62.1L36 82.8L0 62.1V103.3L36 124Z' fill='none' stroke='%2338bdf8' stroke-opacity='0.09' stroke-width='1.2'/%3E%3C/svg%3E");
+    background-size: 72px 124px;
+  }
+
+  .es-panel {
+    @apply bg-[#0B1221]/80 backdrop-blur-md border border-sky-400/15 rounded-2xl;
+  }
+
+  /* Buttons */
+  .es-btn-primary {
+    @apply bg-white hover:bg-sky-100 text-slate-950 text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer shadow-[0_0_15px_rgba(255,255,255,0.12)];
+  }
+
+  .es-btn-secondary {
+    @apply bg-[#070C17] hover:bg-white hover:text-slate-950 text-white border border-sky-400/20 text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer;
+  }
+
+  .es-btn-enrolled {
+    @apply bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer;
+  }
+
+  .es-btn-locked {
+    @apply bg-[#070C17] text-slate-500 border border-sky-400/15 text-xs font-semibold px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer;
+  }
+
+  .es-pill {
+    @apply px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer bg-[#0B1221]/75 text-slate-300 border border-sky-400/15 hover:border-sky-400/40 hover:text-white;
+  }
+
+  .es-pill-active {
+    @apply bg-white text-slate-950 border-white shadow-[0_0_15px_rgba(255,255,255,0.25)];
+  }
+
+  /* Form Inputs */
+  .es-input {
+    @apply w-full px-3.5 py-2.5 bg-[#070C17] border border-sky-400/20 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/55 transition;
+  }
+
+  /* Modals & Toast */
+  .es-modal-backdrop {
+    @apply fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4;
+  }
+
+  .es-modal-box {
+    @apply bg-[#0B1221] border border-sky-400/25 rounded-2xl w-full p-6;
+    animation: fadeSlide 0.28s ease-out forwards;
+  }
+
+  .es-toast {
+    @apply fixed bottom-5 right-5 z-[60] bg-white text-slate-950 px-4 py-3 rounded-xl shadow-2xl text-xs font-bold flex items-center gap-2;
+    animation: fadeSlide 0.28s ease-out forwards;
+  }
+}

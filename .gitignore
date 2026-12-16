@@ -1,0 +1,19 @@
+# Dependencies & build folders
+node_modules/
+dist/
+target/
+**/target/
+build/
+
+# IDE & OS files
+.idea/
+*.iml
+*.iws
+*.ipr
+*.log
+.DS_Store
+
+# Environment secrets
+.env
+.env.*
+!.env.example
