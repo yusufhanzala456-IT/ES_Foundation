@@ -1,4 +1,9 @@
-const API_BASE = 'http://localhost:8081/api/tests';
+const ROOT_API = (
+  import.meta.env.VITE_API_BASE_URL ||
+  'https://esfoundation-backend.onrender.com/api'
+).replace(/\/+$/, '');
+
+const API_BASE = `${ROOT_API}/tests`;
 
 function getAuthHeaders() {
   const token = localStorage.getItem('token');

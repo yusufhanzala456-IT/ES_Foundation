@@ -1,13 +1,17 @@
 import axios from 'axios';
 
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ||
+  'https://esfoundation-backend.onrender.com/api'
+).replace(/\/+$/, '');
+
 const axiosClient = axios.create({
-  baseURL: 'http://localhost:8081/api',
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-// Har request mein automatically JWT token attach karne ke liye
 axiosClient.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
   if (token) {
