@@ -6,10 +6,10 @@ import com.esfoundation.backend.exception.ResourceNotFoundException;
 import com.esfoundation.backend.model.Chapter;
 import com.esfoundation.backend.model.Topic;
 import com.esfoundation.backend.repository.ChapterRepository;
-import com.esfoundation.backend.repository.TopicProgressRepository;
 import com.esfoundation.backend.repository.TopicRepository;
 import com.esfoundation.backend.security.BatchAccessValidator;
 import com.esfoundation.backend.transformer.TopicTransformer;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,8 +22,8 @@ public class TopicService {
 
     private final TopicRepository topicRepository;
     private final ChapterRepository chapterRepository;
-    private final TopicProgressRepository topicProgressRepository;
     private final BatchAccessValidator batchAccessValidator;
+    private final EntityManager entityManager;
 
     public TopicResponse createTopic(TopicRequest request) {
         Chapter chapter = chapterRepository.findById(request.getChapterId())
@@ -62,7 +62,10 @@ public class TopicService {
 
         batchAccessValidator.validateCourseManageAccess(topic.getChapter().getSubject().getCourse().getCourseId());
 
-        topicProgressRepository.deleteByTopic_TopicId(topicId);
+        entityManager.createNativeQuery("DELETE FROM topic_progress WHERE topic_id = :topicId")
+                .setParameter("topicId", topicId)
+                .executeUpdate();
+
         topicRepository.delete(topic);
     }
 }
