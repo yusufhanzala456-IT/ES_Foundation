@@ -86,4 +86,25 @@ public class SecurityConfig {
                         // 2. Admin-Only Endpoints
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/courses/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/courses/**").hasRole("
+                        .requestMatchers(HttpMethod.DELETE, "/api/courses/**").hasRole("ADMIN")
+
+                        // 3. Admin + Assigned Teacher Endpoints
+                        .requestMatchers(HttpMethod.PUT, "/api/courses/**").hasAnyRole("ADMIN", "TEACHER")
+                        .requestMatchers(HttpMethod.POST, "/api/subjects/**", "/api/chapters/**", "/api/topics/**").hasAnyRole("ADMIN", "TEACHER")
+                        .requestMatchers(HttpMethod.PUT, "/api/subjects/**", "/api/chapters/**", "/api/topics/**").hasAnyRole("ADMIN", "TEACHER")
+                        .requestMatchers(HttpMethod.PATCH, "/api/subjects/**", "/api/chapters/**", "/api/topics/**").hasAnyRole("ADMIN", "TEACHER")
+                        .requestMatchers(HttpMethod.DELETE, "/api/subjects/**", "/api/chapters/**", "/api/topics/**").hasAnyRole("ADMIN", "TEACHER")
+                        .requestMatchers(HttpMethod.POST, "/api/files/**").hasAnyRole("ADMIN", "TEACHER")
+
+                        // 4. Student-Only Endpoints
+                        .requestMatchers(HttpMethod.POST, "/api/enrollments/**", "/api/progress/**").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.PATCH, "/api/enrollments/verify-payment").hasRole("STUDENT")
+
+                        // 5. Authenticated Users Only
+                        .anyRequest().authenticated()
+                )
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+
+        return http.build();
+    }
+}
