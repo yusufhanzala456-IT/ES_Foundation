@@ -40,6 +40,7 @@ public class TopicController {
         return ResponseEntity.ok(topicService.getTopicsByChapterId(chapterId));
     }
 
+    // Delete topic by ID for authorized staff
     @DeleteMapping("/{topicId}")
     @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
     public ResponseEntity<Void> deleteTopic(@PathVariable Long topicId) {
