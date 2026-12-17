@@ -1,5 +1,6 @@
 package com.esfoundation.backend.controller;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -19,6 +20,9 @@ public class FileUploadController {
 
     private final Path uploadRoot = Paths.get("uploads").toAbsolutePath().normalize();
 
+    @Value("${app.base-url:https://esfoundation-backend.onrender.com}")
+    private String baseUrl;
+
     @PostMapping("/upload")
     @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
     public ResponseEntity<Object> uploadPdf(@RequestParam("file") MultipartFile file) throws IOException {
@@ -35,7 +39,9 @@ public class FileUploadController {
         Path targetPath = uploadRoot.resolve(storedFileName);
         Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
 
-        String fileUrl = "http://localhost:8081/uploads/" + storedFileName;
+        String cleanBaseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
+        String fileUrl = cleanBaseUrl + "/uploads/" + storedFileName;
+
         return ResponseEntity.ok(Map.of(
                 "url", fileUrl,
                 "fileName", originalName

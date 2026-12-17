@@ -6,11 +6,13 @@ import com.esfoundation.backend.exception.ResourceNotFoundException;
 import com.esfoundation.backend.model.Chapter;
 import com.esfoundation.backend.model.Topic;
 import com.esfoundation.backend.repository.ChapterRepository;
+import com.esfoundation.backend.repository.TopicProgressRepository;
 import com.esfoundation.backend.repository.TopicRepository;
 import com.esfoundation.backend.security.BatchAccessValidator;
 import com.esfoundation.backend.transformer.TopicTransformer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -20,6 +22,7 @@ public class TopicService {
 
     private final TopicRepository topicRepository;
     private final ChapterRepository chapterRepository;
+    private final TopicProgressRepository topicProgressRepository;
     private final BatchAccessValidator batchAccessValidator;
 
     public TopicResponse createTopic(TopicRequest request) {
@@ -52,10 +55,14 @@ public class TopicService {
                 .toList();
     }
 
+    @Transactional
     public void deleteTopic(Long topicId) {
         Topic topic = topicRepository.findById(topicId)
                 .orElseThrow(() -> new ResourceNotFoundException("Topic not found with id: " + topicId));
+
         batchAccessValidator.validateCourseManageAccess(topic.getChapter().getSubject().getCourse().getCourseId());
+
+        topicProgressRepository.deleteByTopic_TopicId(topicId);
         topicRepository.delete(topic);
     }
 }
