@@ -3,6 +3,8 @@ package com.esfoundation.backend.security;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -17,6 +19,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.filter.CorsFilter;
 
 import java.util.List;
 
@@ -39,10 +42,8 @@ public class SecurityConfig {
         config.setAllowedOriginPatterns(List.of(
                 "https://es-foundation.vercel.app",
                 "https://*.vercel.app",
-                "http://localhost:5173",
-                "http://localhost:3000",
-                "http://127.0.0.1:5500",
-                "http://localhost:5500"
+                "http://localhost:*",
+                "http://127.0.0.1:*"
         ));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
@@ -56,13 +57,18 @@ public class SecurityConfig {
     }
 
     @Bean
+    @Order(Ordered.HIGHEST_PRECEDENCE)
+    public CorsFilter corsFilter(CorsConfigurationSource corsConfigurationSource) {
+        return new CorsFilter(corsConfigurationSource);
+    }
+
+    @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // Preflight requests
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                         // 1. Public Endpoints
@@ -76,12 +82,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/courses/**", "/api/subjects/**", "/api/chapters/**", "/api/topics/**").permitAll()
                         .requestMatchers("/ws-live/**").permitAll()
 
-                        // 2. Admin-Only Endpoints (Faculty Approval, Batch Assignment, Batch Create/Delete)
+                        // 2. Admin-Only Endpoints
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/courses/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/courses/**").hasRole("ADMIN")
 
-                        // 3. Admin + Assigned Teacher Endpoints (Curriculum, Videos, PDFs, Tests)
+                        // 3. Admin + Assigned Teacher Endpoints
                         .requestMatchers(HttpMethod.PUT, "/api/courses/**").hasAnyRole("ADMIN", "TEACHER")
                         .requestMatchers(HttpMethod.POST, "/api/subjects/**", "/api/chapters/**", "/api/topics/**").hasAnyRole("ADMIN", "TEACHER")
                         .requestMatchers(HttpMethod.PUT, "/api/subjects/**", "/api/chapters/**", "/api/topics/**").hasAnyRole("ADMIN", "TEACHER")
