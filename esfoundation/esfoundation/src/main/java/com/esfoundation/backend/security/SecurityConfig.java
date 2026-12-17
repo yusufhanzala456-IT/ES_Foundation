@@ -39,7 +39,12 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOriginPatterns(List.of("*"));
+        config.setAllowedOriginPatterns(List.of(
+                "https://es-foundation.vercel.app",
+                "https://*.vercel.app",
+                "http://localhost:*",
+                "http://127.0.0.1:*"
+        ));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setExposedHeaders(List.of("Authorization"));
@@ -81,25 +86,4 @@ public class SecurityConfig {
                         // 2. Admin-Only Endpoints
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/courses/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/courses/**").hasRole("ADMIN")
-
-                        // 3. Admin + Assigned Teacher Endpoints
-                        .requestMatchers(HttpMethod.PUT, "/api/courses/**").hasAnyRole("ADMIN", "TEACHER")
-                        .requestMatchers(HttpMethod.POST, "/api/subjects/**", "/api/chapters/**", "/api/topics/**").hasAnyRole("ADMIN", "TEACHER")
-                        .requestMatchers(HttpMethod.PUT, "/api/subjects/**", "/api/chapters/**", "/api/topics/**").hasAnyRole("ADMIN", "TEACHER")
-                        .requestMatchers(HttpMethod.PATCH, "/api/subjects/**", "/api/chapters/**", "/api/topics/**").hasAnyRole("ADMIN", "TEACHER")
-                        .requestMatchers(HttpMethod.DELETE, "/api/subjects/**", "/api/chapters/**", "/api/topics/**").hasAnyRole("ADMIN", "TEACHER")
-                        .requestMatchers(HttpMethod.POST, "/api/files/**").hasAnyRole("ADMIN", "TEACHER")
-
-                        // 4. Student-Only Endpoints
-                        .requestMatchers(HttpMethod.POST, "/api/enrollments/**", "/api/progress/**").hasRole("STUDENT")
-                        .requestMatchers(HttpMethod.PATCH, "/api/enrollments/verify-payment").hasRole("STUDENT")
-
-                        // 5. Authenticated Users Only
-                        .anyRequest().authenticated()
-                )
-                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
-
-        return http.build();
-    }
-}
+                        .requestMatchers(HttpMethod.DELETE, "/api/courses/**").hasRole("
