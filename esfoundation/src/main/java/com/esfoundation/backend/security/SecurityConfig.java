@@ -73,7 +73,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                         // 1. Public Endpoints
-                        .requestMatchers("/api/auth/**", "/error").permitAll()
+                        .requestMatchers("/api/health", "/api/auth/**", "/error").permitAll()
                         .requestMatchers(
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
