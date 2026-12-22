@@ -17,9 +17,6 @@ import com.esfoundation.backend.repository.UserRepository;
 import com.esfoundation.backend.security.JwtUtil;
 import com.esfoundation.backend.transformer.AuthTransformer;
 import lombok.RequiredArgsConstructor;
-import org.springframework.lang.Nullable;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,8 +39,6 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final OtpService otpService;
-    @Nullable
-    private final JavaMailSender mailSender;
 
     private final Map<String, ResetOtpEntry> resetOtpStore = new ConcurrentHashMap<>();
 
@@ -156,20 +151,13 @@ public class AuthService {
         String otp = String.format("%06d", ThreadLocalRandom.current().nextInt(0, 1_000_000));
         resetOtpStore.put(cleanEmail, new ResetOtpEntry(otp, LocalDateTime.now().plusMinutes(10)));
 
-        System.out.println("Password reset OTP for " + cleanEmail + ": " + otp);
+        String subject = "E.S. Foundation Classes - Password Reset OTP";
+        String body = "Hello " + user.getName() + ",\n\n" +
+                "Your OTP to reset your password is: " + otp + "\n" +
+                "This OTP is valid for 10 minutes.\n\n" +
+                "Regards,\nE.S. Foundation Classes";
 
-        if (mailSender != null) {
-            SimpleMailMessage message = new SimpleMailMessage();
-            message.setTo(cleanEmail);
-            message.setSubject("E.S. Foundation Classes - Password Reset OTP");
-            message.setText(
-                    "Hello " + user.getName() + ",\n\n" +
-                            "Your OTP to reset your password is: " + otp + "\n" +
-                            "This OTP is valid for 10 minutes.\n\n" +
-                            "Regards,\nE.S. Foundation Classes"
-            );
-            mailSender.send(message);
-        }
+        otpService.sendEmail(cleanEmail, subject, body);
     }
 
     @Transactional
