@@ -1,4 +1,4 @@
-﻿package com.esfoundation.backend.service;
+package com.esfoundation.backend.service;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -91,7 +91,10 @@ public class OtpService {
                     .toBodilessEntity();
         } catch (RestClientResponseException ex) {
             otpStore.remove(email);
-            throw new IllegalStateException("Brevo OTP send failed (" + ex.getStatusCode() + "): " + ex.getResponseBodyAsString(), ex);
+            throw new IllegalStateException(
+                    "Brevo OTP send failed (" + ex.getStatusCode() + "): " + ex.getResponseBodyAsString(),
+                    ex
+            );
         } catch (Exception ex) {
             otpStore.remove(email);
             throw new IllegalStateException("Unable to send OTP email right now.", ex);
