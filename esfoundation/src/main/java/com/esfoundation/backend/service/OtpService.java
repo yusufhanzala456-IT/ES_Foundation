@@ -56,6 +56,40 @@ public class OtpService {
         return normalizeEmail(email).matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$");
     }
 
+    public void sendEmail(String rawEmail, String subject, String textBody) {
+        String email = normalizeEmail(rawEmail);
+        if (!isValidEmail(email)) {
+            throw new IllegalArgumentException("Please enter a valid email address.");
+        }
+        if (brevoApiKey == null || brevoApiKey.isBlank()) {
+            throw new IllegalStateException("BREVO_API_KEY is not configured.");
+        }
+
+        Map<String, Object> payload = Map.of(
+                "sender", Map.of("name", senderName, "email", fromEmail),
+                "to", List.of(Map.of("email", email)),
+                "subject", subject,
+                "textContent", textBody
+        );
+
+        try {
+            restClient.post()
+                    .uri(BREVO_SEND_URL)
+                    .header("api-key", brevoApiKey)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(payload)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientResponseException ex) {
+            throw new IllegalStateException(
+                    "Brevo email send failed (" + ex.getStatusCode() + "): " + ex.getResponseBodyAsString(),
+                    ex
+            );
+        } catch (Exception ex) {
+            throw new IllegalStateException("Unable to send email right now.", ex);
+        }
+    }
+
     public void generateAndSendEmailOtp(String rawEmail) {
         String email = normalizeEmail(rawEmail);
         if (!isValidEmail(email)) {
@@ -73,30 +107,11 @@ public class OtpService {
                 "This OTP is valid for 5 minutes.\n\n" +
                 "Regards,\nE.S. Foundation Team";
 
-        Map<String, Object> payload = Map.of(
-                "sender", Map.of("name", senderName, "email", fromEmail),
-                "to", List.of(Map.of("email", email)),
-                "subject", "E.S. Foundation Classes - Email Verification OTP",
-                "textContent", textBody
-        );
-
         try {
-            restClient.post()
-                    .uri(BREVO_SEND_URL)
-                    .header("api-key", brevoApiKey)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(payload)
-                    .retrieve()
-                    .toBodilessEntity();
-        } catch (RestClientResponseException ex) {
+            sendEmail(email, "E.S. Foundation Classes - Email Verification OTP", textBody);
+        } catch (RuntimeException ex) {
             otpStore.remove(email);
-            throw new IllegalStateException(
-                    "Brevo OTP send failed (" + ex.getStatusCode() + "): " + ex.getResponseBodyAsString(),
-                    ex
-            );
-        } catch (Exception ex) {
-            otpStore.remove(email);
-            throw new IllegalStateException("Unable to send OTP email right now.", ex);
+            throw ex;
         }
     }
 
