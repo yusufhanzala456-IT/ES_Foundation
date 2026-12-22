@@ -9,8 +9,10 @@ import com.esfoundation.backend.repository.ChapterRepository;
 import com.esfoundation.backend.repository.TopicRepository;
 import com.esfoundation.backend.security.BatchAccessValidator;
 import com.esfoundation.backend.transformer.TopicTransformer;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -21,6 +23,7 @@ public class TopicService {
     private final TopicRepository topicRepository;
     private final ChapterRepository chapterRepository;
     private final BatchAccessValidator batchAccessValidator;
+    private final EntityManager entityManager;
 
     public TopicResponse createTopic(TopicRequest request) {
         Chapter chapter = chapterRepository.findById(request.getChapterId())
@@ -52,10 +55,17 @@ public class TopicService {
                 .toList();
     }
 
+    @Transactional
     public void deleteTopic(Long topicId) {
         Topic topic = topicRepository.findById(topicId)
                 .orElseThrow(() -> new ResourceNotFoundException("Topic not found with id: " + topicId));
+
         batchAccessValidator.validateCourseManageAccess(topic.getChapter().getSubject().getCourse().getCourseId());
+
+        entityManager.createNativeQuery("DELETE FROM topic_progress WHERE topic_id = :topicId")
+                .setParameter("topicId", topicId)
+                .executeUpdate();
+
         topicRepository.delete(topic);
     }
 }
