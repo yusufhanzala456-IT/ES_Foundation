@@ -38,12 +38,11 @@ public class OtpService {
     private final String senderName;
 
     public OtpService(
-            RestClient.Builder restClientBuilder,
             @Value("${brevo.api-key:}") String brevoApiKey,
             @Value("${brevo.sender-email:hunza132627@gmail.com}") String fromEmail,
             @Value("${brevo.sender-name:E.S. Foundation}") String senderName
     ) {
-        this.restClient = restClientBuilder.build();
+        this.restClient = RestClient.builder().build();
         this.brevoApiKey = brevoApiKey;
         this.fromEmail = fromEmail;
         this.senderName = senderName;
