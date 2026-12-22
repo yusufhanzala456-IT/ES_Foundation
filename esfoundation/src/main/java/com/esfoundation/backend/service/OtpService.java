@@ -1,18 +1,18 @@
-package com.esfoundation.backend.service;
+﻿package com.esfoundation.backend.service;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
 
 import java.security.SecureRandom;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
-@RequiredArgsConstructor
 public class OtpService {
 
     private static class OtpEntry {
@@ -28,12 +28,26 @@ public class OtpService {
     }
 
     private static final long TTL_SECONDS = 300; // 5 minutes
+    private static final String BREVO_SEND_URL = "https://api.brevo.com/v3/smtp/email";
+
     private final SecureRandom random = new SecureRandom();
     private final Map<String, OtpEntry> otpStore = new ConcurrentHashMap<>();
-    private final JavaMailSender mailSender;
+    private final RestClient restClient;
+    private final String brevoApiKey;
+    private final String fromEmail;
+    private final String senderName;
 
-    @Value("${spring.mail.username}")
-    private String fromEmail;
+    public OtpService(
+            RestClient.Builder restClientBuilder,
+            @Value("${brevo.api-key:}") String brevoApiKey,
+            @Value("${brevo.sender-email:hunza132627@gmail.com}") String fromEmail,
+            @Value("${brevo.sender-name:E.S. Foundation}") String senderName
+    ) {
+        this.restClient = restClientBuilder.build();
+        this.brevoApiKey = brevoApiKey;
+        this.fromEmail = fromEmail;
+        this.senderName = senderName;
+    }
 
     public String normalizeEmail(String email) {
         return email == null ? "" : email.trim().toLowerCase();
@@ -48,21 +62,40 @@ public class OtpService {
         if (!isValidEmail(email)) {
             throw new IllegalArgumentException("Please enter a valid email address.");
         }
+        if (brevoApiKey == null || brevoApiKey.isBlank()) {
+            throw new IllegalStateException("BREVO_API_KEY is not configured.");
+        }
 
         String code = String.format("%06d", random.nextInt(1_000_000));
         otpStore.put(email, new OtpEntry(code, Instant.now().plusSeconds(TTL_SECONDS)));
 
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(fromEmail);
-        message.setTo(email);
-        message.setSubject("E.S. Foundation Classes - Email Verification OTP");
-        message.setText(
-                "Hello,\n\n" +
-                        "Your 6-digit OTP for E.S. Foundation Classes registration is: " + code + "\n" +
-                        "This OTP is valid for 5 minutes.\n\n" +
-                        "Regards,\nE.S. Foundation Team"
+        String textBody = "Hello,\n\n" +
+                "Your 6-digit OTP for E.S. Foundation Classes registration is: " + code + "\n" +
+                "This OTP is valid for 5 minutes.\n\n" +
+                "Regards,\nE.S. Foundation Team";
+
+        Map<String, Object> payload = Map.of(
+                "sender", Map.of("name", senderName, "email", fromEmail),
+                "to", List.of(Map.of("email", email)),
+                "subject", "E.S. Foundation Classes - Email Verification OTP",
+                "textContent", textBody
         );
-        mailSender.send(message);
+
+        try {
+            restClient.post()
+                    .uri(BREVO_SEND_URL)
+                    .header("api-key", brevoApiKey)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(payload)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientResponseException ex) {
+            otpStore.remove(email);
+            throw new IllegalStateException("Brevo OTP send failed (" + ex.getStatusCode() + "): " + ex.getResponseBodyAsString(), ex);
+        } catch (Exception ex) {
+            otpStore.remove(email);
+            throw new IllegalStateException("Unable to send OTP email right now.", ex);
+        }
     }
 
     public boolean verifyOtp(String rawEmail, String code) {
